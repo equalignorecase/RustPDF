@@ -706,6 +706,315 @@ body {
     white-space: nowrap;
 }
 
+/* Secondary Edit Bar */
+.edit-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 16px;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 19;
+}
+
+.edit-bar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.btn-tool-active {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(37, 99, 235, 0.35);
+}
+
+.edit-input {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    min-width: 170px;
+    outline: none;
+    transition: border-color var(--transition-fast);
+}
+
+.edit-input:focus {
+    border-color: var(--accent);
+    background-color: var(--bg-surface);
+}
+
+.edit-select {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.font-select {
+    max-width: 170px;
+}
+
+.font-size-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+}
+
+.font-size-input {
+    width: 44px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.font-size-input::-webkit-inner-spin-button,
+.font-size-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.font-size-unit {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-right: 4px;
+}
+
+.swatch-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+}
+
+.color-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.color-swatch:hover {
+    transform: scale(1.15);
+}
+
+.color-swatch.is-selected {
+    border-color: var(--text-primary);
+    transform: scale(1.12);
+}
+
+.edit-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 0 4px;
+}
+
+.toast-banner {
+    margin: 10px 20px 0;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Live Edit Overlays on PDF Pages */
+.edit-overlay-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.overlay-highlight {
+    position: absolute;
+    border-radius: 2px;
+    opacity: 0.38;
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+    transition: opacity var(--transition-fast);
+}
+
+.overlay-highlight:hover {
+    opacity: 0.55;
+    outline: 1.5px dashed var(--accent);
+}
+
+.overlay-highlight:active {
+    cursor: grabbing;
+}
+
+.overlay-text-box {
+    position: absolute;
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+    white-space: pre-wrap;
+    line-height: 1.25;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px dashed transparent;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.overlay-text-box:hover {
+    border-color: var(--accent);
+    background-color: rgba(255, 255, 255, 0.75);
+}
+
+.overlay-text-box:active {
+    cursor: grabbing;
+}
+
+.overlay-text-editor {
+    position: absolute;
+    pointer-events: auto;
+    z-index: 8;
+    min-width: 140px;
+}
+
+.inline-text-input {
+    min-width: 140px;
+    min-height: 28px;
+    padding: 4px 22px 4px 6px;
+    border-radius: 4px;
+    border: 1.5px solid var(--accent);
+    background-color: rgba(255, 255, 255, 0.92);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    font-weight: 500;
+    line-height: 1.25;
+    resize: both;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.overlay-delete-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1px solid #ffffff;
+    background-color: var(--danger);
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+}
+
+.overlay-text-box:hover .overlay-delete-btn,
+.overlay-text-editor .overlay-delete-btn,
+.overlay-highlight:hover .overlay-delete-btn,
+.overlay-image:hover .overlay-delete-btn {
+    opacity: 1;
+}
+
+.overlay-delete-btn:hover {
+    transform: scale(1.12);
+}
+
+.overlay-image {
+    position: absolute;
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+    border: 1px dashed transparent;
+    border-radius: 2px;
+}
+
+.overlay-image:hover {
+    border-color: var(--accent);
+}
+
+.overlay-image:active {
+    cursor: grabbing;
+}
+
+.overlay-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+}
+
+.modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.modal-field input {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.modal-field input:focus {
+    border-color: var(--accent);
+    background-color: var(--bg-surface);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
 /* Responsive Toolbar */
 @media (max-width: 960px) {
     .toolbar {
