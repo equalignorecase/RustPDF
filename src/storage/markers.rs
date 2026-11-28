@@ -30,7 +30,7 @@ pub fn save_position_marker(pdf_path: &str, marker: PositionMarker) -> Result<()
         Vec::new()
     };
     
-    // このPDFのマーカーセットを見つけるか作成
+    // Find existing marker set for this PDF or create a new one
     if let Some(existing) = all_markers.iter_mut().find(|m| m.pdf_path == pdf_path) {
         existing.markers.push(marker);
         existing.last_modified = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();
@@ -56,10 +56,10 @@ pub fn delete_position_marker(pdf_path: &str, marker_id: &str) -> Result<()> {
     let mut all_markers: Vec<PdfMarkers> = if let Ok(content) = std::fs::read_to_string(&markers_path) {
         serde_json::from_str(&content).unwrap_or_default()
     } else {
-        return Ok(()); // ファイルが存在しない場合は何もしない
+        return Ok(()); // Nothing to do if file does not exist
     };
     
-    // 指定されたマーカーを削除
+    // Remove the specified marker
     if let Some(existing) = all_markers.iter_mut().find(|m| m.pdf_path == pdf_path) {
         existing.markers.retain(|marker| marker.id != marker_id);
         existing.last_modified = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();

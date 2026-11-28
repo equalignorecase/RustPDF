@@ -37,7 +37,7 @@ pub fn save_page_rotations(pdf_path: &str, rotations: HashMap<usize, RotationAng
         last_modified: chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string(),
     };
     
-    // 既存のエントリを更新または新規追加
+    // Update existing entry or insert a new one
     if let Some(existing) = all_rotations.iter_mut().find(|r| r.pdf_path == pdf_path) {
         *existing = page_rotations;
     } else {

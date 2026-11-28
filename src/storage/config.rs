@@ -2,9 +2,9 @@ use std::path::PathBuf;
 
 pub fn get_data_dir() -> PathBuf {
     if let Some(config_dir) = dirs::config_dir() {
-        config_dir.join("pdf-viewer")
+        config_dir.join("rustpdf")
     } else {
-        PathBuf::from(".config/pdf-viewer")
+        PathBuf::from(".config/rustpdf")
     }
 }
 

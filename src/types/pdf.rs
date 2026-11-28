@@ -2,10 +2,10 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum RotationAngle {
-    None = 0,      // 0度
-    Rotate90 = 1,  // 90度（時計回り）
-    Rotate180 = 2, // 180度
-    Rotate270 = 3, // 270度（時計回り）
+    None = 0,      // 0 degrees
+    Rotate90 = 1,  // 90 degrees clockwise
+    Rotate180 = 2, // 180 degrees
+    Rotate270 = 3, // 270 degrees clockwise
 }
 
 impl RotationAngle {
@@ -17,7 +17,7 @@ impl RotationAngle {
             RotationAngle::Rotate270 => RotationAngle::None,
         }
     }
-    
+
     #[allow(dead_code)]
     pub fn to_degrees(self) -> f32 {
         match self {
@@ -35,8 +35,8 @@ pub struct PdfPageData {
     pub text_elements: Vec<TextElement>,
     pub page_width: f32,
     pub page_height: f32,
-    pub page_index: usize, // 混入チェック用
-    pub rotation: RotationAngle, // ページの回転状態
+    pub page_index: usize,       // Used for page contamination checks
+    pub rotation: RotationAngle, // Current page rotation
 }
 
 #[derive(Clone, Debug, PartialEq)]

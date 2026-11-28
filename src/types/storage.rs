@@ -3,14 +3,6 @@ use std::collections::HashMap;
 use super::pdf::RotationAngle;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct FlashCard {
-    pub id: String,
-    pub term: String,
-    pub definition: String,
-    pub created_at: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RecentFile {
     pub path: String,
     pub name: String,
@@ -19,36 +11,29 @@ pub struct RecentFile {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ApiKeys {
-    pub gemini: Option<String>,
-    pub chatgpt: Option<String>,
-    pub claude: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageRotations {
     pub pdf_path: String,
-    pub rotations: HashMap<usize, RotationAngle>, // ページインデックス -> 回転角度
+    pub rotations: HashMap<usize, RotationAngle>, // Page index -> rotation angle
     pub last_modified: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReadingBookmark {
     pub pdf_path: String,
-    pub current_page: usize,          // 現在読んでいるページ
-    pub total_pages: usize,           // PDF総ページ数
-    pub last_read_time: String,       // 最後に読んだ時間
-    pub reading_progress: f32,        // 読書進捗率（0.0-1.0）
+    pub current_page: usize,    // Currently bookmarked page (0-based)
+    pub total_pages: usize,     // Total number of pages in the PDF
+    pub last_read_time: String, // Last read timestamp
+    pub reading_progress: f32,  // Reading progress ratio (0.0-1.0)
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PositionMarker {
     pub id: String,
-    pub page_index: usize,            // ページ番号（0から始まる）
-    pub x: f32,                       // ページ内のX座標（相対位置 0.0-1.0）
-    pub y: f32,                       // ページ内のY座標（相対位置 0.0-1.0）
-    pub created_at: String,           // 作成日時
-    pub note: String,                 // オプションのメモ
+    pub page_index: usize,  // Page index (0-based)
+    pub x: f32,             // Relative X coordinate within page (0.0-1.0)
+    pub y: f32,             // Relative Y coordinate within page (0.0-1.0)
+    pub created_at: String, // Creation timestamp
+    pub note: String,       // Optional note
 }
 
 impl PositionMarker {

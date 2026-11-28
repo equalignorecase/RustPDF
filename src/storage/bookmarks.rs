@@ -28,7 +28,7 @@ pub fn save_reading_bookmark(bookmark: ReadingBookmark) -> Result<()> {
         Vec::new()
     };
     
-    // 既存のブックマークを更新または新規追加
+    // Update existing bookmark or insert a new one
     if let Some(existing) = bookmarks.iter_mut().find(|b| b.pdf_path == bookmark.pdf_path) {
         *existing = bookmark;
     } else {
@@ -66,7 +66,7 @@ pub fn delete_reading_bookmark(pdf_path: &str) -> Result<()> {
         Vec::new()
     };
     
-    // 指定されたパスのブックマークを削除
+    // Remove bookmark for the specified path
     bookmarks.retain(|b| b.pdf_path != pdf_path);
     
     let json = serde_json::to_string_pretty(&bookmarks)?;

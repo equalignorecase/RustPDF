@@ -30,10 +30,10 @@ pub fn save_recent_files(recent_files: &[RecentFile]) -> Result<()> {
 pub fn add_recent_file(file_path: String, file_name: String) -> Result<()> {
     let mut recent_files = load_recent_files();
     
-    // 既存のファイルを削除（重複を避けるため）
+    // Remove existing entry to avoid duplicates
     recent_files.retain(|file| file.path != file_path);
     
-    // 新しいファイルを先頭に追加
+    // Insert the opened file at the front
     let recent_file = RecentFile {
         path: file_path.clone(),
         name: file_name.clone(),
@@ -43,7 +43,7 @@ pub fn add_recent_file(file_path: String, file_name: String) -> Result<()> {
     
     recent_files.insert(0, recent_file);
     
-    // 最大10個まで保持
+    // Keep at most 10 entries
     recent_files.truncate(10);
     
     save_recent_files(&recent_files)?;
