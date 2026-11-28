@@ -1,32 +1,32 @@
 # RustPDF
 
-A fast, 100% offline, modern minimal desktop PDF viewer built with **Rust** and **Dioxus**.
+แอปพลิเคชันเปิดอ่านไฟล์ PDF บนเดสก์ท็อปที่ทำงานแบบออฟไลน์ 100% พัฒนาด้วย **Rust** และ **Dioxus** ในสไตล์ Modern Minimal
 
-## Features
+## ฟีเจอร์หลัก
 
-- **Modern Minimal UI**: Clean Swiss-style single-row toolbar with crisp SVG icons
-- **Light & Dark Themes**: Toggle between Light and Dark modes (persisted automatically)
-- **Bilingual UI (EN / TH)**: English by default with instant Thai language switching (persisted automatically)
-- **Continuous Scroll & Zoom**: Smooth vertical reading with `- / 100% / +` zoom controls (`50%–200%`)
-- **Bookmarks**: Save and jump to bookmarked pages across sessions
-- **Position Markers**: Place and jump to exact in-page position markers
-- **Page Rotation**: Rotate individual pages or all pages 90° clockwise with saved state
-- **Recent Files**: Quick access to up to 10 recently opened PDFs
-- **100% Offline**: Zero network requests, zero telemetry, no external AI dependencies
+- **ดีไซน์ Modern Minimal**: แถบเครื่องมือแถวเดียวสไตล์ macOS ใช้ไอคอน SVG เส้นบางคมชัด
+- **รองรับ Light / Dark Mode**: สลับโหมดสว่างและโหมดมืดได้จากแถบเครื่องมือ พร้อมบันทึกค่าอัตโนมัติ
+- **รองรับ 2 ภาษา (EN / ไทย)**: ค่าเริ่มต้นเป็นภาษาอังกฤษ สามารถสลับเป็นภาษาไทยได้ทันทีและจำค่าข้ามเซสชัน
+- **เลื่อนอ่านต่อเนื่องและย่อ/ขยาย**: รองรับการเลื่อนอ่านทุกหน้าต่อเนื่อง พร้อมปุ่มย่อ/ขยาย `- / 100% / +` (`50%–200%`)
+- **บุ๊กมาร์ก (Bookmarks)**: บันทึกหน้าอ่านค้างไว้และกระโดดกลับไปยังหน้านั้นได้ทันที
+- **หมุดตำแหน่ง (Position Markers)**: ปักหมุดตำแหน่งเฉพาะจุดบนหน้า PDF และคลิกเพื่อเลื่อนไปยังหน้านั้นได้
+- **หมุนหน้ากระดาษ (Page Rotation)**: หมุนทีละหน้าหรือหมุนทุกหน้า 90° ตามเข็มนาฬิกาพร้อมจดจำสถานะ
+- **ไฟล์ล่าสุด (Recent Files)**: เปิดไฟล์ที่เคยใช้งานล่าสุดได้อย่างรวดเร็ว (สูงสุด 10 ไฟล์)
+- **ออฟไลน์ 100%**: ไม่มีการส่งข้อมูลออกเน็ตเวิร์ก ไม่มี Telemetry และไม่มีระบบ AI
 
-## Tech Stack
+## เทคโนโลยีที่ใช้
 
-- **Dioxus 0.5** (`dioxus-desktop`) — Reactive desktop UI framework
-- **pdfium-render** — High-quality PDF rendering via PDFium
-- **rfd** — Native OS file dialogs
-- **Tokio** & **Futures** — Parallel page rendering
+- **Dioxus 0.5** (`dioxus-desktop`) — เฟรมเวิร์ก UI แบบ Reactive สำหรับเดสก์ท็อป
+- **pdfium-render** — เรนเดอร์หน้า PDF คุณภาพสูงผ่าน PDFium
+- **rfd** — หน้าต่างเลือกไฟล์แบบ Native ของระบบปฏิบัติการ
+- **Tokio** & **Futures** — เรนเดอร์หน้า PDF แบบขนานเพื่อความลื่นไหล
 
-## Getting Started
+## วิธีติดตั้งและใช้งาน
 
-### Prerequisites
+### สิ่งที่ต้องมี
 
-- Rust & Cargo (`https://rustup.rs/`)
-- PDFium shared library placed in `lib/`
+- Rust และ Cargo (`https://rustup.rs/`)
+- ไลบรารี PDFium วางไว้ในโฟลเดอร์ `lib/`
 
 ### macOS (Apple Silicon / ARM64)
 
@@ -43,24 +43,31 @@ curl -L -o pdfium-mac-arm64.tgz \
 cargo run
 ```
 
-For Intel Macs (`x64`), download `pdfium-mac-x64.tgz` instead.
+สำหรับ Mac ชิป Intel (`x64`) ให้ดาวน์โหลดไฟล์ `pdfium-mac-x64.tgz` แทน
 
-### Open a PDF from CLI
+### เปิดไฟล์ PDF ผ่าน Command Line
 
 ```bash
 cargo run -- /path/to/document.pdf
 ```
 
-### Run Tests
+### รันการทดสอบ
 
 ```bash
 cargo test
 ```
 
-## Configuration & Storage
+## ที่เก็บไฟล์ตั้งค่าและข้อมูล
 
-User settings (language, theme), bookmarks, markers, rotations, and recent files are stored locally under your OS config directory:
+การตั้งค่าภาษา ธีม บุ๊กมาร์ก หมุดตำแหน่ง การหมุนหน้า และประวัติไฟล์ล่าสุด จะถูกบันทึกไว้ในเครื่องที่:
 
 - **macOS**: `~/Library/Application Support/rustpdf/`
 - **Linux**: `~/.config/rustpdf/`
 - **Windows**: `%APPDATA%\rustpdf\`
+
+## อ้างอิงและลิขสิทธิ์ต้นฉบับ (Attribution & License)
+
+โปรเจกต์ **RustPDF** ต่อยอดและดัดแปลงมาจากโปรเจกต์ต้นฉบับ:
+
+- **ต้นฉบับ**: [lailogue/rust-pdf-viewer](https://github.com/lailogue/rust-pdf-viewer)
+- **ลิขสิทธิ์ต้นฉบับ**: สงวนลิขสิทธิ์และเครดิตแก่ผู้พัฒนาต้นฉบับ (`lailogue/rust-pdf-viewer`) โดยปฏิบัติตามเงื่อนไขลิขสิทธิ์ของโปรเจกต์ต้นฉบับ
