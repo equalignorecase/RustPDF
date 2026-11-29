@@ -150,15 +150,14 @@ jobs:
           Copy-Item lib\pdfium.dll dist\portable\RustPDF\pdfium.dll
           Compress-Archive -Path dist\portable\RustPDF\* -DestinationPath "dist\RustPDF-$tag-windows-x64-portable.zip" -Force
 
-      - name: Build Windows Setup Installer (Inno Setup)
+      - name: Build Custom Modern Minimal Windows Installer
         shell: pwsh
         run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
           $version = "${{ steps.meta.outputs.version }}"
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress
-          }
-          & $iscc "/DAppVersion=$version" "installer\windows\rustpdf.iss"
+          $env:RUSTPDF_VERSION = $version
+          cargo build --release --manifest-path installer-gui\Cargo.toml
+          Copy-Item installer-gui\target\release\rustpdf-setup.exe "dist\RustPDF-$tag-windows-x64-setup.exe" -Force
           Get-ChildItem dist
 
       - uses: actions/upload-artifact@v4

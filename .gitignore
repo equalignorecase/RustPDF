@@ -1,4 +1,5 @@
 target/
+installer-gui/target/
 
 # Claude Code documentation
 CLAUDE.md

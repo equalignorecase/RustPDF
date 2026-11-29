@@ -1,0 +1,16 @@
+[package]
+name = "rustpdf-setup"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0"
+dioxus = "0.5"
+dioxus-desktop = "0.5"
+dirs = "5.0"
+flate2 = "1.0"
+rfd = "0.15.3"
+tokio = { version = "1.0", features = ["time"] }
+
+[build-dependencies]
+flate2 = "1.0"
