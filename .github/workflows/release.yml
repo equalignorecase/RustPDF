@@ -1,0 +1,213 @@
+name: Release macOS & Windows Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+            pdfium_asset: pdfium-mac-arm64.tgz
+            run_tests: true
+          - arch: x64
+            target: x86_64-apple-darwin
+            pdfium_asset: pdfium-mac-x64.tgz
+            run_tests: false
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Download PDFium (${{ matrix.arch }})
+        run: |
+          mkdir -p lib
+          curl -L -f -o "${{ matrix.pdfium_asset }}" \
+            "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/${{ matrix.pdfium_asset }}"
+          tar -xzf "${{ matrix.pdfium_asset }}" -C lib --strip-components=1
+          rm -f "${{ matrix.pdfium_asset }}"
+          ls -la lib/libpdfium.dylib
+
+      - name: Run Tests (native arch)
+        if: matrix.run_tests
+        run: cargo test --target ${{ matrix.target }}
+
+      - name: Build Release (${{ matrix.target }})
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Package RustPDF.app & DMG
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          DMG_NAME="RustPDF-${TAG}-macos-${{ matrix.arch }}.dmg"
+
+          rm -rf dmg_staging RustPDF.app
+          mkdir -p RustPDF.app/Contents/MacOS RustPDF.app/Contents/Resources/lib
+          cp "target/${{ matrix.target }}/release/rustpdf" RustPDF.app/Contents/MacOS/rustpdf
+          cp lib/libpdfium.dylib RustPDF.app/Contents/Resources/lib/libpdfium.dylib
+          cp rust_pdf_icon.icns RustPDF.app/Contents/Resources/rust_pdf_icon.icns
+
+          cat << EOF > RustPDF.app/Contents/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>RustPDF</string>
+            <key>CFBundleDisplayName</key><string>RustPDF</string>
+            <key>CFBundleIdentifier</key><string>com.equalignorecase.rustpdf</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleExecutable</key><string>rustpdf</string>
+            <key>CFBundleIconFile</key><string>rust_pdf_icon.icns</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+
+          mkdir -p dmg_staging
+          cp -R RustPDF.app dmg_staging/
+          ln -s /Applications dmg_staging/Applications
+          hdiutil create -volname "RustPDF ${TAG}" -srcfolder dmg_staging -ov -format UDZO "${DMG_NAME}"
+          ls -lh "${DMG_NAME}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: RustPDF-*.dmg
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ github.event.inputs.tag }}"
+          } else {
+            $tag = "${{ github.ref_name }}"
+          }
+          $version = $tag.TrimStart('v')
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Download PDFium (Windows x64)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path lib | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-win-x64.tgz" -OutFile pdfium-win-x64.tgz
+          tar -xzf pdfium-win-x64.tgz -C lib
+          if (Test-Path "lib\bin\pdfium.dll") { Copy-Item "lib\bin\pdfium.dll" "lib\pdfium.dll" -Force }
+          Remove-Item pdfium-win-x64.tgz -Force
+          Get-Item lib\pdfium.dll
+
+      - name: Run Tests & Build Release
+        shell: pwsh
+        run: |
+          cargo test
+          cargo build --release
+
+      - name: Package Portable ZIP
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          New-Item -ItemType Directory -Force -Path dist\portable\RustPDF | Out-Null
+          Copy-Item target\release\rustpdf.exe dist\portable\RustPDF\rustpdf.exe
+          Copy-Item lib\pdfium.dll dist\portable\RustPDF\pdfium.dll
+          Compress-Archive -Path dist\portable\RustPDF\* -DestinationPath "dist\RustPDF-$tag-windows-x64-portable.zip" -Force
+
+      - name: Build Windows Setup Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = "${{ steps.meta.outputs.version }}"
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DAppVersion=$version" "installer\windows\rustpdf.iss"
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            dist/RustPDF-*-windows-x64-setup.exe
+            dist/RustPDF-*-windows-x64-portable.zip
+
+  publish-release:
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List Release Assets
+        run: ls -lh release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: RustPDF ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ## RustPDF ${{ steps.meta.outputs.tag }}
+
+            ### Downloads / ดาวน์โหลดตัวติดตั้ง
+            - **macOS (Apple Silicon M1/M2/M3/M4)**: `RustPDF-${{ steps.meta.outputs.tag }}-macos-arm64.dmg`
+            - **macOS (Intel)**: `RustPDF-${{ steps.meta.outputs.tag }}-macos-x64.dmg`
+            - **Windows 10/11 (Installer)**: `RustPDF-${{ steps.meta.outputs.tag }}-windows-x64-setup.exe`
+            - **Windows 10/11 (Portable)**: `RustPDF-${{ steps.meta.outputs.tag }}-windows-x64-portable.zip`
+
+            > **macOS note**: Since the app is unsigned, if macOS Gatekeeper blocks opening it, run:
+            > ```bash
+            > xattr -cr /Applications/RustPDF.app
+            > ```
+          files: |
+            release-assets/*

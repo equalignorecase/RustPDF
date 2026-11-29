@@ -17,6 +17,15 @@
 - **บุ๊กมาร์ก, หมุดตำแหน่ง และไฟล์ล่าสุด**: บันทึกหน้าอ่านค้าง ปักหมุดตำแหน่งเฉพาะจุด และประวัติไฟล์ล่าสุดสูงสุด 10 ไฟล์
 - **ออฟไลน์ 100%**: ไม่มีการส่งข้อมูลออกเน็ตเวิร์ก ไม่มี Telemetry และไม่มีระบบ AI
 
+## ดาวน์โหลดตัวติดตั้งสำเร็จรูป (macOS & Windows)
+
+ดาวน์โหลดตัวติดตั้งล่าสุดได้จากหน้า [GitHub Releases](https://github.com/equalignorecase/RustPDF/releases):
+
+- **macOS (Apple Silicon)**: `RustPDF-v*-macos-arm64.dmg`
+- **macOS (Intel)**: `RustPDF-v*-macos-x64.dmg`
+- **Windows (Installer)**: `RustPDF-v*-windows-x64-setup.exe`
+- **Windows (Portable)**: `RustPDF-v*-windows-x64-portable.zip`
+
 ## วิธีติดตั้งและรันจากซอร์สโค้ด
 
 ### สิ่งที่ต้องมี
