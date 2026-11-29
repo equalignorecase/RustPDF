@@ -1,6 +1,6 @@
 # RustPDF
 
-แอปพลิเคชันเปิดอ่านไฟล์ PDF บนเดสก์ท็อปที่ทำงานแบบออฟไลน์ 100% พัฒนาด้วย **Rust** และ **Dioxus** ในสไตล์ Modern Minimal
+แอปพลิเคชันเปิดอ่านและแก้ไขไฟล์ PDF บนเดสก์ท็อปที่ทำงานแบบออฟไลน์ 100% พัฒนาด้วย **Rust** และ **Dioxus** ในสไตล์ Modern Minimal รองรับทั้ง **macOS** และ **Windows**
 
 ## ฟีเจอร์หลัก
 
@@ -8,25 +8,21 @@
 - **รองรับ Light / Dark Mode**: สลับโหมดสว่างและโหมดมืดได้จากแถบเครื่องมือ พร้อมบันทึกค่าอัตโนมัติ
 - **รองรับ 2 ภาษา (EN / ไทย)**: ค่าเริ่มต้นเป็นภาษาอังกฤษ สามารถสลับเป็นภาษาไทยได้ทันทีและจำค่าข้ามเซสชัน
 - **เลื่อนอ่านต่อเนื่องและย่อ/ขยาย**: รองรับการเลื่อนอ่านทุกหน้าต่อเนื่อง พร้อมปุ่มย่อ/ขยาย `- / 100% / +` (`50%–200%`)
-- **บุ๊กมาร์ก (Bookmarks)**: บันทึกหน้าอ่านค้างไว้และกระโดดกลับไปยังหน้านั้นได้ทันที
-- **หมุดตำแหน่ง (Position Markers)**: ปักหมุดตำแหน่งเฉพาะจุดบนหน้า PDF และคลิกเพื่อเลื่อนไปยังหน้านั้นได้
-- **หมุนหน้ากระดาษ (Page Rotation)**: หมุนทีละหน้าหรือหมุนทุกหน้า 90° ตามเข็มนาฬิกาพร้อมจดจำสถานะ
-- **ไฟล์ล่าสุด (Recent Files)**: เปิดไฟล์ที่เคยใช้งานล่าสุดได้อย่างรวดเร็ว (สูงสุด 10 ไฟล์)
+- **แก้ไขไฟล์ PDF ในตัว (Edit Mode)**:
+  - **จัดการหน้ากระดาษ**: ลบหน้า, เลื่อนหน้าขึ้น/ลง (สลับลำดับ), บันทึกการหมุน 90° ลงไฟล์จริง, รวมไฟล์ PDF (`Merge`) และแยกหน้า (`Extract`)
+  - **พิมพ์ข้อความบนกระดาษโดยตรง (Text Box)**: คลิกบนหน้า PDF แล้วพิมพ์ได้ทันที รองรับหลายบรรทัด ภาษาไทย/อังกฤษ เลือกฟอนต์ `.ttf` ในเครื่อง และกำหนดขนาดฟอนต์เองได้ (`6–144 pt`)
+  - **ไฮไลต์และวางรูป/ลายเซ็น**: วาง Highlight สีโปร่งแสง และวางรูปภาพ/ลายเซ็น (`PNG`/`JPG`)
+  - **ลากย้ายด้วยเมาส์ (Drag & Drop)**: กดลากเพื่อย้ายตำแหน่ง Text, Highlight และ Image บนหน้ากระดาษได้ทันที
+  - **บันทึกปลอดภัย**: แยกปุ่ม **Save As** (ไฟล์ใหม่) และ **Save** (ทับไฟล์เดิมแบบปลอดภัยทั้งบน macOS และ Windows)
+- **บุ๊กมาร์ก, หมุดตำแหน่ง และไฟล์ล่าสุด**: บันทึกหน้าอ่านค้าง ปักหมุดตำแหน่งเฉพาะจุด และประวัติไฟล์ล่าสุดสูงสุด 10 ไฟล์
 - **ออฟไลน์ 100%**: ไม่มีการส่งข้อมูลออกเน็ตเวิร์ก ไม่มี Telemetry และไม่มีระบบ AI
 
-## เทคโนโลยีที่ใช้
-
-- **Dioxus 0.5** (`dioxus-desktop`) — เฟรมเวิร์ก UI แบบ Reactive สำหรับเดสก์ท็อป
-- **pdfium-render** — เรนเดอร์หน้า PDF คุณภาพสูงผ่าน PDFium
-- **rfd** — หน้าต่างเลือกไฟล์แบบ Native ของระบบปฏิบัติการ
-- **Tokio** & **Futures** — เรนเดอร์หน้า PDF แบบขนานเพื่อความลื่นไหล
-
-## วิธีติดตั้งและใช้งาน
+## วิธีติดตั้งและรันจากซอร์สโค้ด
 
 ### สิ่งที่ต้องมี
 
 - Rust และ Cargo (`https://rustup.rs/`)
-- ไลบรารี PDFium วางไว้ในโฟลเดอร์ `lib/`
+- ไลบรารี PDFium (`libpdfium.dylib` บน macOS หรือ `pdfium.dll` บน Windows)
 
 ### macOS (Apple Silicon / ARM64)
 
@@ -40,16 +36,27 @@ curl -L -o pdfium-mac-arm64.tgz \
   tar -xzf pdfium-mac-arm64.tgz -C lib --strip-components=1 && \
   rm pdfium-mac-arm64.tgz
 
-cargo run
+cargo run --release
 ```
 
 สำหรับ Mac ชิป Intel (`x64`) ให้ดาวน์โหลดไฟล์ `pdfium-mac-x64.tgz` แทน
 
-### เปิดไฟล์ PDF ผ่าน Command Line
+### Windows (x64 — PowerShell)
 
-```bash
-cargo run -- /path/to/document.pdf
+```powershell
+git clone https://github.com/equalignorecase/RustPDF.git
+cd RustPDF
+
+New-Item -ItemType Directory -Force -Path lib | Out-Null
+Invoke-WebRequest -Uri "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-win-x64.tgz" -OutFile pdfium-win-x64.tgz
+tar -xzf pdfium-win-x64.tgz -C lib
+Copy-Item lib\bin\pdfium.dll lib\pdfium.dll -Force
+Remove-Item pdfium-win-x64.tgz -Force
+
+cargo run --release
 ```
+
+สำหรับการแจกจ่ายบน Windows สามารถนำ `target\release\rustpdf.exe` และ `lib\pdfium.dll` วางไว้ในโฟลเดอร์เดียวกันแล้วดับเบิลคลิกเปิดได้เลย (หรือดาวน์โหลดไฟล์ Build อัตโนมัติได้จากแท็บ **Actions** บน GitHub)
 
 ### รันการทดสอบ
 
@@ -59,11 +66,9 @@ cargo test
 
 ## ที่เก็บไฟล์ตั้งค่าและข้อมูล
 
-การตั้งค่าภาษา ธีม บุ๊กมาร์ก หมุดตำแหน่ง การหมุนหน้า และประวัติไฟล์ล่าสุด จะถูกบันทึกไว้ในเครื่องที่:
-
 - **macOS**: `~/Library/Application Support/rustpdf/`
-- **Linux**: `~/.config/rustpdf/`
 - **Windows**: `%APPDATA%\rustpdf\`
+- **Linux**: `~/.config/rustpdf/`
 
 ## อ้างอิงและลิขสิทธิ์ต้นฉบับ (Attribution & License)
 

@@ -2,62 +2,60 @@ use anyhow::Result;
 use std::path::PathBuf;
 use pdfium_render::prelude::Pdfium;
 
-pub fn get_pdfium_library_path() -> Result<PathBuf> {
-    // Try paths inside the application bundle first (for .app bundles)
-    if let Ok(exe_path) = std::env::current_exe() {
-        if let Some(app_dir) = exe_path.parent() {
-            // From .app/Contents/MacOS/ to .app/Contents/Resources/lib/
-            let resources_lib_path = app_dir
-                .parent()
-                .unwrap_or(app_dir)
-                .join("Resources")
-                .join("lib")
-                .join("libpdfium.dylib");
-
-            if resources_lib_path.exists() {
-                return Ok(resources_lib_path);
-            }
-
-            // From .app/Contents/MacOS/ to .app/Contents/Frameworks/ (fallback)
-            let frameworks_path = app_dir
-                .parent()
-                .unwrap_or(app_dir)
-                .join("Frameworks")
-                .join("libpdfium.dylib");
-
-            if frameworks_path.exists() {
-                return Ok(frameworks_path);
-            }
-
-            // From .app/Contents/MacOS/ to .app/Contents/lib/ (legacy path)
-            let lib_path = app_dir
-                .parent()
-                .unwrap_or(app_dir)
-                .join("lib")
-                .join("libpdfium.dylib");
-
-            if lib_path.exists() {
-                return Ok(lib_path);
-            }
-        }
-    }
-
-    // Development fallback: project lib/ directory
-    let lib_path = PathBuf::from("lib").join(if cfg!(target_os = "macos") {
+fn pdfium_lib_filename() -> &'static str {
+    if cfg!(target_os = "macos") {
         "libpdfium.dylib"
     } else if cfg!(target_os = "windows") {
         "pdfium.dll"
     } else {
         "libpdfium.so"
-    });
-
-    if lib_path.exists() {
-        Ok(lib_path)
-    } else {
-        Err(anyhow::anyhow!(
-            "PDFium library not found. Please place the PDFium library in the lib/ directory."
-        ))
     }
+}
+
+pub fn get_pdfium_library_path() -> Result<PathBuf> {
+    let lib_name = pdfium_lib_filename();
+
+    if let Ok(exe_path) = std::env::current_exe() {
+        if let Some(exe_dir) = exe_path.parent() {
+            // 1. Directly next to the executable (standard Windows / portable layout)
+            let beside_exe = exe_dir.join(lib_name);
+            if beside_exe.exists() {
+                return Ok(beside_exe);
+            }
+
+            // 2. In lib/ next to the executable
+            let exe_lib = exe_dir.join("lib").join(lib_name);
+            if exe_lib.exists() {
+                return Ok(exe_lib);
+            }
+
+            // 3. macOS .app bundle paths (.app/Contents/MacOS -> Contents/Resources/lib, Frameworks, lib)
+            if cfg!(target_os = "macos") {
+                if let Some(contents_dir) = exe_dir.parent() {
+                    for candidate in [
+                        contents_dir.join("Resources").join("lib").join(lib_name),
+                        contents_dir.join("Frameworks").join(lib_name),
+                        contents_dir.join("lib").join(lib_name),
+                    ] {
+                        if candidate.exists() {
+                            return Ok(candidate);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 4. Development fallback: ./lib/<lib_name>
+    let dev_lib_path = PathBuf::from("lib").join(lib_name);
+    if dev_lib_path.exists() {
+        return Ok(dev_lib_path);
+    }
+
+    Err(anyhow::anyhow!(
+        "PDFium library ({}) not found. Place it in the lib/ directory or next to the executable.",
+        lib_name
+    ))
 }
 
 pub fn get_pdf_info(pdf_path: &str) -> Result<(usize, String)> {

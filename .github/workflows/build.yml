@@ -1,0 +1,82 @@
+name: Build macOS & Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Download PDFium (macOS ARM64)
+        run: |
+          mkdir -p lib
+          curl -L -f -o pdfium-mac-arm64.tgz \
+            "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-mac-arm64.tgz"
+          tar -xzf pdfium-mac-arm64.tgz -C lib --strip-components=1
+          rm -f pdfium-mac-arm64.tgz
+      - name: Test & Build Release
+        run: |
+          cargo test
+          cargo build --release
+      - name: Package RustPDF.app
+        run: |
+          mkdir -p RustPDF.app/Contents/MacOS RustPDF.app/Contents/Resources/lib
+          cp target/release/rustpdf RustPDF.app/Contents/MacOS/rustpdf
+          cp lib/libpdfium.dylib RustPDF.app/Contents/Resources/lib/libpdfium.dylib
+          cp rust_pdf_icon.icns RustPDF.app/Contents/Resources/rust_pdf_icon.icns
+          cat << 'EOF' > RustPDF.app/Contents/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>RustPDF</string>
+            <key>CFBundleDisplayName</key><string>RustPDF</string>
+            <key>CFBundleIdentifier</key><string>com.equalignorecase.rustpdf</string>
+            <key>CFBundleVersion</key><string>1.0.0</string>
+            <key>CFBundleShortVersionString</key><string>1.0.0</string>
+            <key>CFBundleExecutable</key><string>rustpdf</string>
+            <key>CFBundleIconFile</key><string>rust_pdf_icon.icns</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+          zip -r RustPDF-macos-arm64.zip RustPDF.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustPDF-macos-arm64
+          path: RustPDF-macos-arm64.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Download PDFium (Windows x64)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path lib | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-win-x64.tgz" -OutFile pdfium-win-x64.tgz
+          tar -xzf pdfium-win-x64.tgz -C lib
+          if (Test-Path "lib/bin/pdfium.dll") { Copy-Item "lib/bin/pdfium.dll" "lib/pdfium.dll" -Force }
+          Remove-Item pdfium-win-x64.tgz -Force
+      - name: Test & Build Release
+        shell: pwsh
+        run: |
+          cargo test
+          cargo build --release
+      - name: Package RustPDF-win-x64.zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/RustPDF | Out-Null
+          Copy-Item target/release/rustpdf.exe dist/RustPDF/rustpdf.exe
+          Copy-Item lib/pdfium.dll dist/RustPDF/pdfium.dll
+          Compress-Archive -Path dist/RustPDF/* -DestinationPath RustPDF-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustPDF-win-x64
+          path: RustPDF-win-x64.zip

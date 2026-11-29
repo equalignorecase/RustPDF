@@ -14,6 +14,7 @@ pub fn list_system_ttf_fonts() -> Vec<SystemFont> {
     if let Some(home) = dirs::home_dir() {
         dirs_to_scan.push(home.join("Library/Fonts"));
         dirs_to_scan.push(home.join(".local/share/fonts"));
+        dirs_to_scan.push(home.join("AppData/Local/Microsoft/Windows/Fonts"));
     }
     dirs_to_scan.push(PathBuf::from("/Library/Fonts"));
     dirs_to_scan.push(PathBuf::from("/System/Library/Fonts/Supplemental"));
@@ -65,7 +66,9 @@ pub fn find_thai_ttf_font() -> Option<PathBuf> {
         "/System/Library/Fonts/Supplemental/Krungthep.ttf",
         "/usr/share/fonts/truetype/tlwg/Garuda.ttf",
         "/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf",
+        "C:\\Windows\\Fonts\\LeelawUI.ttf",
         "C:\\Windows\\Fonts\\tahoma.ttf",
+        "C:\\Windows\\Fonts\\angsau.ttf",
     ];
     candidates.iter().map(PathBuf::from).find(|p| p.exists())
 }
@@ -289,7 +292,30 @@ fn save_document_atomically(doc: &PdfDocument, output_path: &str) -> Result<()> 
     let out = Path::new(output_path);
     let tmp_path = out.with_extension("pdf.tmp");
     doc.save_to_file(&tmp_path)?;
-    std::fs::rename(&tmp_path, out)?;
+
+    #[cfg(target_os = "windows")]
+    {
+        if out.exists() {
+            let bak_path = out.with_extension("pdf.bak");
+            let _ = std::fs::remove_file(&bak_path);
+            std::fs::rename(out, &bak_path)?;
+            if let Err(e) = std::fs::rename(&tmp_path, out) {
+                // Restore original file if moving temp into place fails
+                let _ = std::fs::rename(&bak_path, out);
+                let _ = std::fs::remove_file(&tmp_path);
+                return Err(e.into());
+            }
+            let _ = std::fs::remove_file(&bak_path);
+        } else {
+            std::fs::rename(&tmp_path, out)?;
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        std::fs::rename(&tmp_path, out)?;
+    }
+
     Ok(())
 }
 
