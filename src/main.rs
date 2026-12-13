@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use anyhow::Result;
+use dioxus::html::HasFileData;
 use dioxus::prelude::*;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -107,6 +108,7 @@ fn app() -> Element {
     let mut editing_text_id = use_signal(|| -> Option<String> { None });
     let mut dragging = use_signal(|| -> Option<DragState> { None });
     let mut just_dragged = use_signal(|| false);
+    let mut is_file_dragging = use_signal(|| false);
     let mut text_font_size = use_signal(|| 16.0f32);
     let mut text_color = use_signal(|| "#0F172A".to_string());
     let mut highlight_color = use_signal(|| "#FACC15".to_string());
@@ -327,6 +329,48 @@ fn app() -> Element {
         div {
             class: "app",
             "data-theme": "{current_theme.as_str()}",
+            prevent_default: "ondragover ondrop",
+            ondragover: move |_| {
+                if !is_file_dragging() {
+                    is_file_dragging.set(true);
+                }
+            },
+            ondragleave: move |_| {
+                is_file_dragging.set(false);
+            },
+            ondrop: move |evt| {
+                is_file_dragging.set(false);
+                if let Some(file_engine) = evt.files() {
+                    let files = file_engine.files();
+                    if let Some(pdf_str) = files
+                        .iter()
+                        .find(|p| p.to_lowercase().ends_with(".pdf"))
+                    {
+                        let dropped_path = PathBuf::from(pdf_str);
+                        if dropped_path.exists() {
+                            let file_name = dropped_path
+                                .file_name()
+                                .unwrap_or_default()
+                                .to_string_lossy()
+                                .to_string();
+                            let _ = add_recent_file(
+                                dropped_path.to_string_lossy().to_string(),
+                                file_name,
+                            );
+                            recent_files.set(load_recent_files());
+                            pdf_path.set(Some(dropped_path));
+                            page_cache.write().clear();
+                            loaded_key.set(None);
+                            is_loading.set(false);
+                            editing_text_id.set(None);
+                            error_message.set(String::new());
+                            status_toast.set(String::new());
+                        }
+                    } else if !files.is_empty() {
+                        error_message.set(language().t().drop_pdf_only_error.to_string());
+                    }
+                }
+            },
             onmouseup: move |_| {
                 if let Some(drag) = dragging() {
                     if drag.moved {
@@ -1421,6 +1465,19 @@ fn app() -> Element {
                                 "{lang.remaining_pages(total_pages - rendered_pages.read().len())}"
                             }
                         }
+                    }
+                }
+            }
+
+            // File Drag & Drop Overlay
+            if is_file_dragging() {
+                div { class: "drop-overlay",
+                    div { class: "drop-card",
+                        div { class: "drop-card-icon",
+                            IconFileText { size: 24 }
+                        }
+                        h3 { "{t.drop_pdf_title}" }
+                        p { "{t.drop_pdf_hint}" }
                     }
                 }
             }

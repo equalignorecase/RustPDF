@@ -195,6 +195,11 @@ pub struct Translations {
     pub merged_toast: &'static str,
     pub extracted_toast: &'static str,
     pub unsaved_badge: &'static str,
+
+    // Drag & Drop
+    pub drop_pdf_title: &'static str,
+    pub drop_pdf_hint: &'static str,
+    pub drop_pdf_only_error: &'static str,
 }
 
 const EN: Translations = Translations {
@@ -257,6 +262,10 @@ const EN: Translations = Translations {
     merged_toast: "Merged PDF successfully",
     extracted_toast: "Extracted pages successfully",
     unsaved_badge: "Edited",
+
+    drop_pdf_title: "Drop PDF to Open",
+    drop_pdf_hint: "Release to load the document",
+    drop_pdf_only_error: "Only .pdf files are supported",
 };
 
 const TH: Translations = Translations {
@@ -319,6 +328,10 @@ const TH: Translations = Translations {
     merged_toast: "รวมไฟล์ PDF สำเร็จแล้ว",
     extracted_toast: "แยกหน้า PDF สำเร็จแล้ว",
     unsaved_badge: "มีการแก้ไข",
+
+    drop_pdf_title: "วางไฟล์ PDF เพื่อเปิด",
+    drop_pdf_hint: "ปล่อยเมาส์เพื่อโหลดเอกสารทันที",
+    drop_pdf_only_error: "รองรับเฉพาะไฟล์ .pdf เท่านั้น",
 };
 
 #[cfg(test)]

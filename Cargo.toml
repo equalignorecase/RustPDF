@@ -1,13 +1,13 @@
 [package]
 name = "rustpdf"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 
 [package.metadata.bundle]
 name = "RustPDF"
 identifier = "com.equalignorecase.rustpdf"
 icon = ["rust_pdf_icon.icns"]
-version = "1.0.0"
+version = "1.0.1"
 resources = ["lib/libpdfium.dylib"]
 copyright = "Copyright (c) 2024 lailogue (https://github.com/lailogue/rust-pdf-viewer) / RustPDF"
 category = "Productivity"

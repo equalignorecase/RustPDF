@@ -34,22 +34,10 @@ pub fn render_pdf_page_with_text(pdf_path: &str, page_index: usize, rotation: Ro
     // Render page bitmap with rotation
     let bitmap = page.render_with_config(&render_config)?;
 
-    // Convert BGRA to RGBA
+    // Normalize bitmap pixel buffer to RGBA across platforms (prevents R/B channel swap)
     let width = bitmap.width() as usize;
     let height = bitmap.height() as usize;
-    let mut rgba_data = vec![0u8; width * height * 4];
-
-    let bgra_data = bitmap.as_raw_bytes();
-    for i in 0..(width * height) {
-        let bgra_idx = i * 4;
-        let rgba_idx = i * 4;
-
-        // Swap B and R channels
-        rgba_data[rgba_idx] = bgra_data[bgra_idx + 2];     // R
-        rgba_data[rgba_idx + 1] = bgra_data[bgra_idx + 1]; // G
-        rgba_data[rgba_idx + 2] = bgra_data[bgra_idx];     // B
-        rgba_data[rgba_idx + 3] = bgra_data[bgra_idx + 3]; // A
-    }
+    let rgba_data = bitmap.as_rgba_bytes();
 
     // Encode bitmap to PNG
     let png_data = {
